@@ -1,0 +1,10 @@
+// balloon.js: second example. A hot air balloon that is only dots, and a small wind. Copy it over assets/scene.js to see it.
+import { run, ease, ramp, mix } from './stage.js';
+import { W, H, fade, round, rect, oval, shape, line, leaves } from './dots.js';
+const { sin, cos, PI, max } = Math;
+run({ dur: 6, sounds: [[0.6, 'wave', 0.4], [2.2, 'wave', 0.6], ...[60, 64, 67, 72, 76].map((n, i) => [4 + i * 0.15, 'pluck', 0.5, n])], draw(t, g, studio) {
+  rect(g, fade(g, 0, 0, 0, 900, [[0, '#3d8fdc'], [0.6, '#cfe8f5'], [1, '#ffd2bd']]), 0, 0, W, H); shape(g, fade(g, 0, 880, 0, 1050, [[0, '#7a5fc0'], [1, '#8cc4ee']]), [[-10, 1050], [-10, 960], [260, 870], [470, 960], [730, 890], [730, 1050]]); rect(g, fade(g, 0, 1000, 0, H, [[0, '#ffd93b'], [0.4, '#a9cf3f'], [1, '#1f7a43']]), 0, 1000, W, 280); for (let i = 0; i < 7; i++) line(g, i % 2 ? '#b04aa8' : '#58a83a', 15, [360 + (i - 3) * 40, 1005], [360 + (i - 3) * 210, H]); leaves(g, ['#ffb11f', '#f4551f', '#b71f3f'], 80, 940, 90, 110, 130, 5, 18);
+  const x = 370 + 40 * sin(t * 0.8), y = 440 - 26 * t + 10 * sin(t * 2), r = 205; oval(g, '#e02a2a', x, y, r, r * 1.08); for (const [k, c] of [[0.78, '#ffd93b'], [0.5, '#f4551f'], [0.2, '#fff0a8']]) oval(g, c, x, y, r * k, r * 1.08); shape(g, '#e02a2a', [[x - 150, y + 150], [x + 150, y + 150], [x + 46, y + 290], [x - 46, y + 290]]); shape(g, '#ffd93b', [[x - 72, y + 190], [x + 72, y + 190], [x + 30, y + 290], [x - 30, y + 290]]); oval(g, round(g, x + 60, y + 60, 300, [[0.4, '#2b3f9f00'], [1, '#2b3f9fcc']], x - 60, y - 70), x, y, r, r * 1.08); for (const s of [-1, 1]) line(g, '#7a3d22', 6, [x + s * 40, y + 290], [x + s * 34, y + 350]); rect(g, fade(g, x - 45, 0, x + 45, 0, [[0, '#ffb11f'], [1, '#7a3d22']]), x - 46, y + 345, 92, 66, 12);
+  // the wind takes the dots of the balloon away, and brings them back
+  const k = ease(ramp(t, 2.2, 0.6)) * (1 - ease(ramp(t, 3.2, 1.2))), L = studio.loose; L.fillStyle = `rgba(255,255,255,${k})`; L.fillRect(x - 220, y - 240, 440, 660); studio.bursts.push([-100, y, 900 * (t - 1.9), t > 1.9 ? max(0, 1 - (t - 1.9)) : 0]);
+} });
